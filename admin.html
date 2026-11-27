@@ -3,8 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EarnPlay Secure Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EarnPlay Secure Admin Panel</title>
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -12,175 +12,340 @@
 
 <style>
 :root{
---bg:#080b16;--side:#101528;--card:#151d32;
---border:#29334d;--purple:#8b5cf6;--green:#10b981;
---red:#ef4444;--gold:#fbbf24;--text:#f8fafc;--muted:#94a3b8;
+--bg:#080b16;
+--side:#101426;
+--card:#151b30;
+--border:#29334d;
+--purple:#9333ea;
+--purple2:#7c3aed;
+--green:#10b981;
+--red:#ef4444;
+--gold:#fbbf24;
+--blue:#38bdf8;
+--white:#f8fafc;
+--muted:#94a3b8;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:var(--bg);color:var(--text);min-height:100vh}
+body{background:var(--bg);color:var(--white);min-height:100vh}
 button,input{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.loginbox{width:100%;max-width:380px;background:var(--card);padding:28px;border:1px solid var(--border);border-radius:20px;text-align:center}
-.logo{font-size:27px;font-weight:900;color:var(--purple);margin-bottom:10px}
-.loginbox p{color:var(--muted);font-size:13px;margin:10px 0 20px}
-.field{width:100%;padding:14px;margin:7px 0;background:var(--bg);color:white;border:1px solid var(--border);border-radius:10px;outline:none}
-.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800}
-.primary{background:var(--purple);color:white}
-.success{background:var(--green);color:#052e16}
-.danger{background:var(--red);color:white}
-#login button{width:100%;margin-top:10px}
-#message{font-size:12px;color:#fca5a5;margin-top:12px;word-break:break-word}
+
+#login{
+min-height:100vh;display:flex;align-items:center;
+justify-content:center;padding:20px;
+}
+.login-card{
+width:100%;max-width:390px;padding:30px;
+background:var(--card);border:1px solid var(--border);
+border-radius:20px;text-align:center;
+box-shadow:0 20px 60px #0008;
+}
+.logo{font-size:29px;font-weight:900;color:#c084fc;margin-bottom:12px}
+.logo span{color:var(--gold)}
+.login-card h2{margin:10px 0}
+.login-card p{color:var(--muted);font-size:13px;margin-bottom:18px}
+.field{
+width:100%;padding:14px;margin:7px 0;
+background:var(--bg);border:1px solid var(--border);
+border-radius:10px;color:white;outline:none;
+}
+.field:focus{border-color:var(--purple)}
+.btn{
+padding:11px 15px;border:0;border-radius:9px;
+font-weight:800;font-size:12px;
+}
+.btn-purple{background:var(--purple);color:white}
+.btn-green{background:var(--green);color:#052e16}
+.btn-red{background:var(--red);color:white}
+.btn-blue{background:#2563eb;color:white}
+.login-btn{width:100%;margin-top:12px;padding:14px}
+#login-message{font-size:12px;color:#fca5a5;margin-top:12px;word-break:break-word}
+
 .layout{display:flex;min-height:100vh}
-.sidebar{width:235px;background:var(--side);border-right:1px solid var(--border);padding:20px 13px;flex-shrink:0}
-.brand{font-size:25px;font-weight:900;color:#a78bfa;padding:10px 12px 24px}
-.brand small{display:block;font-size:11px;color:var(--green);margin-top:5px}
-.nav{width:100%;text-align:left;background:transparent;color:var(--muted);border:0;padding:13px;border-radius:10px;margin:3px 0;font-weight:700}
-.nav.active,.nav:hover{background:#35245d;color:white}
+.sidebar{
+width:245px;flex-shrink:0;background:var(--side);
+border-right:1px solid var(--border);padding:20px 13px;
+display:flex;flex-direction:column;
+}
+.brand{
+font-size:27px;font-weight:900;color:#c084fc;
+padding:10px 10px 25px;
+}
+.brand span{color:var(--gold)}
+.brand small{display:block;font-size:10px;color:var(--green);margin-top:5px}
+.nav{
+width:100%;border:0;background:transparent;color:var(--muted);
+padding:13px 12px;border-radius:10px;text-align:left;
+font-size:13px;font-weight:700;margin-bottom:5px;
+}
+.nav:hover,.nav.active{background:#39216a;color:white}
+.logout{margin-top:auto;color:#f87171}
+
 .main{flex:1;min-width:0;padding:22px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:23px}
-.top h1{font-size:23px}
-.top span{font-size:12px;color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:13px;margin-bottom:20px}
-.card,.panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:17px}
-.card small{color:var(--muted)}
-.card h2{font-size:25px;margin-top:12px}
-.green{color:#34d399}.gold{color:var(--gold)}.blue{color:#38bdf8}
-.panel{margin-bottom:17px;overflow:hidden}
-.panel h3{font-size:16px;margin-bottom:15px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
-.toolbar input{flex:1;min-width:170px}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:550px}
-.table-wrap{overflow-x:auto}
-th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
-th{color:var(--muted)}
-.status{padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold}
+.topbar{
+display:flex;align-items:center;justify-content:space-between;
+gap:12px;flex-wrap:wrap;margin-bottom:23px;
+}
+.topbar h1{font-size:23px}
+.topbar small{color:var(--muted)}
+.online{color:#34d399;font-size:12px}
+
+.stats{
+display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));
+gap:14px;margin-bottom:20px;
+}
+.stat{
+background:var(--card);border:1px solid var(--border);
+padding:18px;border-radius:15px;
+}
+.stat small{color:var(--muted);font-size:12px}
+.stat h2{font-size:25px;margin-top:12px}
+.purple{color:#c084fc}
+.green{color:#34d399}
+.gold{color:var(--gold)}
+.blue{color:var(--blue)}
+
+.panel{
+background:var(--card);border:1px solid var(--border);
+border-radius:15px;padding:17px;margin-bottom:18px;
+min-width:0;
+}
+.panel h3{font-size:15px;margin-bottom:15px}
+.panel p{color:var(--muted);font-size:13px;line-height:1.7}
+
+.grid-two{
+display:grid;grid-template-columns:1fr 1fr;gap:16px;
+}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+th,td{
+text-align:left;padding:13px 10px;
+border-bottom:1px solid var(--border);white-space:nowrap;
+}
+th{color:var(--muted);font-weight:600}
+td{color:#e2e8f0}
+.status{padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800}
 .pending{background:#78350f;color:#fde68a}
 .approved{background:#064e3b;color:#6ee7b7}
 .rejected{background:#7f1d1d;color:#fecaca}
-.action{padding:7px 10px;border:0;border-radius:7px;font-size:11px;font-weight:bold;margin:2px}
-#notice{padding:10px;margin-bottom:12px;border-radius:8px;font-size:12px;display:none}
-@media(max-width:900px){
-.layout{display:block}
-.sidebar{width:100%;display:flex;overflow-x:auto;padding:9px;gap:5px}
-.brand{display:none}
-.nav{white-space:nowrap;width:auto}
-.main{padding:13px}
-.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .field{flex:1;min-width:150px;margin:0}
+.empty{text-align:center;color:var(--muted);padding:25px}
+
+#notice{
+display:none;padding:12px;border-radius:9px;
+background:#17243b;color:#bfdbfe;margin-bottom:15px;
+font-size:12px;word-break:break-word;
 }
-@media(max-width:400px){.cards{grid-template-columns:1fr 1fr}.card h2{font-size:19px}}
+#order-details{margin-top:15px}
+.detail-row{
+display:flex;justify-content:space-between;gap:10px;
+padding:10px 0;border-bottom:1px solid var(--border);
+font-size:12px;
+}
+.detail-row span:first-child{color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+
+@media(max-width:950px){
+.layout{display:block}
+.sidebar{width:100%;display:flex;flex-direction:row;overflow-x:auto;padding:9px;gap:5px}
+.brand{display:none}
+.nav{width:auto;white-space:nowrap;margin:0}
+.logout{margin:0}
+.main{padding:14px}
+.grid-two{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{padding:13px}
+.stat h2{font-size:20px}
+.topbar h1{font-size:19px}
+}
 </style>
 </head>
+
 <body>
 
-<!-- LOGIN -->
+<!-- LOGIN PAGE -->
 <section id="login">
-<div class="loginbox">
-<div class="logo">👑 EarnPlay</div>
+<div class="login-card">
+<div class="logo">👑 Earn<span>Play</span></div>
 <h2>Admin Login</h2>
 <p>Secure Administrator Access</p>
-<input class="field" id="email" type="email" placeholder="Admin Email" autocomplete="username">
-<input class="field" id="password" type="password" placeholder="Password" autocomplete="current-password">
-<button class="btn primary" onclick="loginAdmin()">Secure Login</button>
-<div id="message"></div>
+
+<input class="field" type="email" id="admin-email"
+placeholder="Enter Admin Email" autocomplete="username">
+
+<input class="field" type="password" id="admin-password"
+placeholder="Enter Password" autocomplete="current-password">
+
+<button class="btn btn-purple login-btn" id="login-button">
+LOGIN TO ADMIN PANEL
+</button>
+
+<div id="login-message"></div>
 </div>
 </section>
 
-<!-- ADMIN -->
+<!-- ADMIN PANEL -->
 <section id="app" class="hidden">
 <div class="layout">
+
 <aside class="sidebar">
-<div class="brand">EarnPlay<small>● SECURE ADMIN</small></div>
-<button class="nav active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
-<button class="nav" onclick="showPage('orders',this)">🎁 Gift Card Orders</button>
-<button class="nav" onclick="showPage('users',this)">👥 Users & Wallets</button>
-<button class="nav" onclick="logoutAdmin()">🚪 Logout</button>
+<div class="brand">Earn<span>Play</span>
+<small>● SECURE ADMIN CONSOLE</small></div>
+
+<button class="nav active" data-page="dashboard">📊 Dashboard</button>
+<button class="nav" data-page="orders">🎁 Gift Card Orders</button>
+<button class="nav" data-page="users">👥 User Management</button>
+<button class="nav logout" id="logout-button">🚪 Logout</button>
 </aside>
 
 <main class="main">
-<div class="top">
+
+<div class="topbar">
 <div>
-<h1 id="heading">Dashboard Overview</h1>
-<span id="admin-email">Administrator</span>
+<h1 id="page-heading">Dashboard Overview</h1>
+<small id="admin-account">Administrator</small>
 </div>
-<span>🟢 Firebase Connected</span>
+<div class="online">● Secure Firebase Connection</div>
 </div>
 
 <div id="notice"></div>
 
-<div class="cards">
-<div class="card"><small>👥 Total Users</small><h2 id="totalUsers">0</h2></div>
-<div class="card"><small>⏳ Pending Orders</small><h2 class="gold" id="pendingOrders">0</h2></div>
-<div class="card"><small>✅ Approved Orders</small><h2 class="green" id="approvedOrders">0</h2></div>
-<div class="card"><small>🪙 Total Coins</small><h2 class="blue" id="totalCoins">0</h2></div>
+<div class="stats">
+<div class="stat">
+<small>👥 Total Users</small>
+<h2 id="total-users" class="purple">0</h2>
+</div>
+<div class="stat">
+<small>⏳ Pending Orders</small>
+<h2 id="pending-orders" class="gold">0</h2>
+</div>
+<div class="stat">
+<small>✅ Approved Orders</small>
+<h2 id="approved-orders" class="green">0</h2>
+</div>
+<div class="stat">
+<small>🪙 Total Coins</small>
+<h2 id="total-coins" class="blue">0</h2>
+</div>
 </div>
 
 <!-- DASHBOARD -->
-<div id="dashboardPage">
+<section id="page-dashboard">
 <div class="panel">
-<h3>📈 Live Activity Overview</h3>
-<p style="color:var(--muted);font-size:13px">
-Live totals are calculated from Firebase user and order records.
-</p>
+<h3>📈 EarnPlay Dashboard</h3>
+<p>Real-time statistics from your Firebase Realtime Database.</p>
 </div>
+
+<div class="grid-two">
 <div class="panel">
 <h3>🏆 Top Coin Earners</h3>
 <div class="table-wrap">
 <table>
-<thead><tr><th>User</th><th>Login</th><th>Tasks</th><th>Coins</th></tr></thead>
-<tbody id="topUsers"></tbody>
+<thead>
+<tr><th>User</th><th>Tasks</th><th>Coins</th></tr>
+</thead>
+<tbody id="top-users"></tbody>
 </table>
 </div>
 </div>
+
+<div class="panel">
+<h3>⚡ Admin Information</h3>
+<div class="detail-row">
+<span>Admin Status</span><strong class="green">Verified</strong>
 </div>
+<div class="detail-row">
+<span>Authentication</span><strong>Firebase</strong>
+</div>
+<div class="detail-row">
+<span>Database</span><strong>Realtime DB</strong>
+</div>
+<div class="detail-row">
+<span>Admin UID</span><strong>Verified UID</strong>
+</div>
+</div>
+</div>
+</section>
 
 <!-- ORDERS -->
-<div id="ordersPage" class="hidden">
+<section id="page-orders" class="hidden">
 <div class="panel">
 <h3>🎁 Gift Card Order Management</h3>
+
 <div class="toolbar">
-<input class="field" id="orderSearch" placeholder="Search orders..." oninput="renderOrders()">
-<button class="btn primary" onclick="setFilter('ALL')">All</button>
-<button class="btn" style="background:#78350f;color:white" onclick="setFilter('Pending')">Pending</button>
-<button class="btn success" onclick="setFilter('Approved')">Approved</button>
-<button class="btn danger" onclick="setFilter('Rejected')">Rejected</button>
-</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Order ID</th><th>Customer</th><th>Voucher</th><th>Coins</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="ordersTable"></tbody>
-</table>
-</div>
-</div>
-<div class="panel" id="orderDetails">
-<h3>📋 Order Details</h3>
-<p style="color:var(--muted);font-size:13px">Select an order to see details.</p>
-</div>
+<input class="field" id="order-search" placeholder="Search Order / User...">
+<button class="btn btn-purple" data-filter="ALL">All</button>
+<button class="btn" style="background:#78350f;color:white" data-filter="Pending">Pending</button>
+<button class="btn btn-green" data-filter="Approved">Approved</button>
+<button class="btn btn-red" data-filter="Rejected">Rejected</button>
 </div>
 
-<!-- USERS -->
-<div id="usersPage" class="hidden">
-<div class="panel">
-<h3>👥 Registered Users & Wallets</h3>
-<div class="toolbar">
-<input class="field" id="userSearch" placeholder="Search name, email or ID..." oninput="renderUsers()">
-</div>
 <div class="table-wrap">
 <table>
-<thead><tr><th>Name</th><th>Email / ID</th><th>Login</th><th>Coins</th><th>Action</th></tr></thead>
-<tbody id="usersTable"></tbody>
+<thead>
+<tr>
+<th>Order ID</th>
+<th>Customer</th>
+<th>Voucher</th>
+<th>Coins</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="orders-table"></tbody>
+</table>
+</div>
+
+<div id="order-details" class="panel">
+<h3>📋 Order Details</h3>
+<p>Select an order to view details.</p>
+</div>
+</div>
+</section>
+
+<!-- USERS -->
+<section id="page-users" class="hidden">
+<div class="panel">
+<h3>👥 User Management & Wallet</h3>
+
+<div class="toolbar">
+<input class="field" id="user-search"
+placeholder="Search name, email or UID...">
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email / UID</th>
+<th>Login</th>
+<th>Coins</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="users-table"></tbody>
 </table>
 </div>
 </div>
-</div>
+</section>
 
 </main>
 </div>
 </section>
 
 <script>
-/* FIREBASE CONFIG - Use your existing project configuration */
+/* ============================
+   EARNPLAY FIREBASE SETTINGS
+============================ */
+
+const ADMIN_UID = "6yObyfaGRxSNE4pxx4OnHbrcAR63";
+
 const firebaseConfig = {
  apiKey: "AIzaSyCKAhnrugdqi5fbUh9J4GVJobyq4JnMAPA",
  authDomain: "earn20rewardsbot.firebaseapp.com",
@@ -192,204 +357,379 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
+
 const auth = firebase.auth();
 const db = firebase.database();
 
-let users={},orders={},filter="ALL",listeners=[];
+let users = {};
+let orders = {};
+let currentFilter = "ALL";
+let selectedOrder = null;
+let activeListeners = [];
 
-function msg(t){
- const el=document.getElementById("message");
- el.textContent=t;
+/* ============================
+   SAFE HTML TEXT
+============================ */
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ })[char]);
 }
-function notice(t){
+
+function showMessage(text){
+ const el=document.getElementById("login-message");
+ el.textContent=text;
+}
+
+function notify(text){
  const el=document.getElementById("notice");
- el.textContent=t;
+ el.textContent=text;
  el.style.display="block";
- setTimeout(()=>el.style.display="none",5000);
-}
-function safe(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
-}
-function loginAdmin(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(!email||!password){msg("Enter email and password.");return}
- msg("Checking login...");
- auth.signInWithEmailAndPassword(email,password)
- .catch(e=>msg(e.message));
+ window.clearTimeout(notify.timer);
+ notify.timer=window.setTimeout(()=>{
+ el.style.display="none";
+ },5000);
 }
 
-auth.onAuthStateChanged(async user=>{
- if(!user){
-  stopSync();
-  document.getElementById("login").classList.remove("hidden");
-  document.getElementById("app").classList.add("hidden");
-  return;
+/* ============================
+   LOGIN
+============================ */
+
+document.getElementById("login-button").addEventListener("click",async()=>{
+ const email=document.getElementById("admin-email").value.trim();
+ const password=document.getElementById("admin-password").value;
+
+ if(!email || !password){
+ showMessage("Please enter email and password.");
+ return;
  }
+
+ const btn=document.getElementById("login-button");
+ btn.disabled=true;
+ btn.textContent="PLEASE WAIT...";
+ showMessage("");
+
  try{
-  const snap=await db.ref("admins/"+user.uid).once("value");
-  if(snap.val()!==true){
-   await auth.signOut();
-   msg("Access denied. This account is not an authorized admin.");
-   return;
-  }
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  document.getElementById("admin-email").textContent=user.email||"Admin";
-  startSync();
- }catch(e){
-  msg("Admin verification failed: "+e.message);
-  await auth.signOut();
+ await auth.signInWithEmailAndPassword(email,password);
+ }catch(error){
+ showMessage("Login failed: "+error.message);
+ }finally{
+ btn.disabled=false;
+ btn.textContent="LOGIN TO ADMIN PANEL";
  }
 });
 
-function stopSync(){
- listeners.forEach(x=>x.ref.off("value",x.fn));
- listeners=[];
-}
+/* ============================
+   AUTH & ADMIN ROLE CHECK
+============================ */
+
+auth.onAuthStateChanged(async user=>{
+ stopListeners();
+
+ if(!user){
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("app").classList.add("hidden");
+ return;
+ }
+
+ try{
+ await user.reload();
+
+ if(user.uid !== ADMIN_UID){
+ await auth.signOut();
+ showMessage("Access denied: Unauthorized Admin UID.");
+ return;
+ }
+
+ const roleSnapshot=await db.ref("admins/"+user.uid).once("value");
+
+ if(roleSnapshot.val() !== true){
+ await auth.signOut();
+ showMessage("Admin role not found. Check Firebase Database.");
+ return;
+ }
+
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("admin-account").textContent=user.email || "Verified Admin";
+
+ startListeners();
+
+ }catch(error){
+ showMessage("Admin verification failed: "+error.message);
+ await auth.signOut();
+ }
+});
+
+/* ============================
+   DATABASE LISTENERS
+============================ */
+
 function watch(path,callback){
  const ref=db.ref(path);
- ref.on("value",callback,error=>notice("Firebase: "+error.message));
- listeners.push({ref,fn:callback});
+ ref.on("value",callback,error=>{
+ notify("Firebase error: "+error.message);
+ });
+ activeListeners.push({ref,callback});
 }
-function startSync(){
- stopSync();
- watch("users",s=>{
-  users=s.val()||{};
-  renderUsers();renderDashboard();
+
+function stopListeners(){
+ activeListeners.forEach(item=>{
+ item.ref.off("value",item.callback);
  });
- watch("giftcard_orders",s=>{
-  orders=s.val()||{};
-  renderOrders();renderDashboard();
+ activeListeners=[];
+}
+
+function startListeners(){
+ watch("users",snapshot=>{
+ users=snapshot.val() || {};
+ renderUsers();
+ renderDashboard();
+ });
+
+ watch("giftcard_orders",snapshot=>{
+ orders=snapshot.val() || {};
+ renderOrders();
+ renderDashboard();
  });
 }
-function showPage(page,el){
- ["dashboard","orders","users"].forEach(p=>{
-  document.getElementById(p+"Page").classList.toggle("hidden",p!==page);
+
+/* ============================
+   NAVIGATION
+============================ */
+
+document.querySelectorAll("[data-page]").forEach(button=>{
+ button.addEventListener("click",()=>{
+ const page=button.dataset.page;
+
+ ["dashboard","orders","users"].forEach(name=>{
+ document.getElementById("page-"+name)
+ .classList.toggle("hidden",name!==page);
  });
- document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
- if(el)el.classList.add("active");
- document.getElementById("heading").textContent={
+
+ document.querySelectorAll("[data-page]").forEach(b=>{
+ b.classList.toggle("active",b===button);
+ });
+
+ document.getElementById("page-heading").textContent={
  dashboard:"Dashboard Overview",
  orders:"Gift Card Orders",
- users:"Users & Wallets"
+ users:"User Management"
  }[page];
-}
+ });
+});
+
+/* ============================
+   DASHBOARD
+============================ */
+
 function renderDashboard(){
- const ids=Object.keys(users);
+ const userIds=Object.keys(users);
+ let totalCoins=0;
+
+ userIds.forEach(uid=>{
+ totalCoins+=Math.max(0,Number(users[uid]?.coins)||0);
+ });
+
  const orderList=Object.values(orders);
- let coins=0;
- ids.forEach(id=>coins+=Number(users[id]?.coins)||0);
- document.getElementById("totalUsers").textContent=ids.length;
- document.getElementById("totalCoins").textContent=coins;
- document.getElementById("pendingOrders").textContent=
+
+ document.getElementById("total-users").textContent=userIds.length;
+ document.getElementById("total-coins").textContent=totalCoins;
+
+ document.getElementById("pending-orders").textContent=
  orderList.filter(o=>(o.status||"Pending")==="Pending").length;
- document.getElementById("approvedOrders").textContent=
+
+ document.getElementById("approved-orders").textContent=
  orderList.filter(o=>o.status==="Approved").length;
 
- const top=ids.sort((a,b)=>
+ const top=userIds.sort((a,b)=>
  (Number(users[b]?.coins)||0)-(Number(users[a]?.coins)||0)
  ).slice(0,6);
- document.getElementById("topUsers").innerHTML=top.length?top.map(id=>{
- const u=users[id]||{};
- return `<tr><td>${safe(u.name||"Player")}</td>
- <td>${safe(u.loginType||"Unknown")}</td>
+
+ document.getElementById("top-users").innerHTML=top.length?
+ top.map(uid=>{
+ const u=users[uid]||{};
+ return `<tr>
+ <td>${safe(u.name||"Player")}</td>
  <td>${Number(u.tasksCompleted)||0}</td>
- <td class="gold">${Number(u.coins)||0}</td></tr>`;
- }).join(""):'<tr><td colspan="4">No users found</td></tr>';
+ <td class="gold">${Number(u.coins)||0}</td>
+ </tr>`;
+ }).join("") :
+ '<tr><td colspan="3" class="empty">No users found</td></tr>';
 }
-function setFilter(v){filter=v;renderOrders()}
-function renderOrders(){
- const q=(document.getElementById("orderSearch")?.value||"").toLowerCase();
- const body=document.getElementById("ordersTable");
- if(!body)return;
- const rows=Object.entries(orders).reverse().filter(([id,o])=>{
- const st=o.status||"Pending";
- const search=[id,o.userName,o.deliveryTo,o.voucherType].join(" ").toLowerCase();
- return (filter==="ALL"||st===filter)&&search.includes(q);
+
+/* ============================
+   ORDER MANAGEMENT
+============================ */
+
+document.querySelectorAll("[data-filter]").forEach(button=>{
+ button.addEventListener("click",()=>{
+ currentFilter=button.dataset.filter;
+ renderOrders();
  });
+});
+
+document.getElementById("order-search").addEventListener("input",renderOrders);
+
+function renderOrders(){
+ const body=document.getElementById("orders-table");
+ const query=document.getElementById("order-search").value.toLowerCase();
+
+ const rows=Object.entries(orders).reverse().filter(([id,o])=>{
+ const status=o.status||"Pending";
+ const content=[id,o.userName,o.deliveryTo,o.voucherType].join(" ").toLowerCase();
+
+ return (currentFilter==="ALL" || status===currentFilter)
+ && content.includes(query);
+ });
+
  body.innerHTML=rows.length?rows.map(([id,o])=>{
- const st=o.status||"Pending";
- const cls=st==="Approved"?"approved":st==="Rejected"?"rejected":"pending";
+ const status=o.status||"Pending";
+ const cls=status==="Approved"?"approved":
+ status==="Rejected"?"rejected":"pending";
+
  return `<tr>
  <td>#${safe(id.slice(-6))}</td>
  <td>${safe(o.userName||"Player")}</td>
  <td>${safe(o.voucherType||"-")}</td>
- <td>${Number(o.coinsUsed)||0}</td>
- <td><span class="status ${cls}">${safe(st)}</span></td>
- <td><button class="action primary" onclick="inspect('${safe(id)}')">View</button></td>
+ <td class="gold">${Number(o.coinsUsed)||0}</td>
+ <td><span class="status ${cls}">${safe(status)}</span></td>
+ <td><button class="btn btn-purple" data-order-view="${safe(id)}">View</button></td>
  </tr>`;
- }).join(""):'<tr><td colspan="6">No orders found</td></tr>';
+ }).join("") :
+ '<tr><td colspan="6" class="empty">No orders found</td></tr>';
 }
-function inspect(id){
- const o=orders[id];if(!o)return;
- const st=o.status||"Pending";
- const el=document.getElementById("orderDetails");
- el.innerHTML=`<h3>📋 Order #${safe(id)}</h3>
- <p style="padding:8px 0">Customer: ${safe(o.userName||"Player")}</p>
- <p style="padding:8px 0">Delivery: ${safe(o.deliveryTo||"-")}</p>
- <p style="padding:8px 0">Voucher: ${safe(o.voucherType||"-")}</p>
- <p style="padding:8px 0">Coins: ${Number(o.coinsUsed)||0}</p>
- <p style="padding:8px 0">Value: ₹${Number(o.voucherValueINR)||0}</p>
- <p style="padding:8px 0">Status: ${safe(st)}</p>
- ${st==="Pending"?`
- <button class="btn success" onclick="changeOrder('${safe(id)}','Approved')">Approve</button>
- <button class="btn danger" onclick="changeOrder('${safe(id)}','Rejected')">Reject</button>
- `:""}
- <p style="color:var(--muted);font-size:12px;margin-top:15px">
- Rejecting an order here does not automatically refund coins.
- </p>`;
+
+document.getElementById("orders-table").addEventListener("click",event=>{
+ const button=event.target.closest("[data-order-view]");
+ if(button) inspectOrder(button.dataset.orderView);
+});
+
+function inspectOrder(id){
+ const o=orders[id];
+ if(!o)return;
+
+ selectedOrder=id;
+ const status=o.status||"Pending";
+ const el=document.getElementById("order-details");
+
+ el.innerHTML=`
+ <h3>📋 Order #${safe(id)}</h3>
+ <div class="detail-row"><span>Customer</span><strong>${safe(o.userName||"Player")}</strong></div>
+ <div class="detail-row"><span>Delivery To</span><strong>${safe(o.deliveryTo||"-")}</strong></div>
+ <div class="detail-row"><span>Voucher</span><strong>${safe(o.voucherType||"-")}</strong></div>
+ <div class="detail-row"><span>Coins</span><strong>${Number(o.coinsUsed)||0}</strong></div>
+ <div class="detail-row"><span>Value</span><strong>₹${Number(o.voucherValueINR)||0}</strong></div>
+ <div class="detail-row"><span>Status</span><strong>${safe(status)}</strong></div>
+
+ ${status==="Pending"?`
+ <div class="actions">
+ <button class="btn btn-green" data-order-action="Approved">Approve Order</button>
+ <button class="btn btn-red" data-order-action="Rejected">Reject Order</button>
+ </div>`:""}
+
+ <p style="margin-top:14px">
+ Refund is not automatic. Use a trusted server-side refund function.
+ </p>
+ `;
+
+ el.querySelectorAll("[data-order-action]").forEach(button=>{
+ button.addEventListener("click",()=>{
+ updateOrder(id,button.dataset.orderAction);
+ });
+ });
 }
-async function changeOrder(id,status){
- if(!confirm("Change this order to "+status+"?"))return;
+
+async function updateOrder(id,newStatus){
+ if(!["Approved","Rejected"].includes(newStatus))return;
+ if(!confirm("Are you sure you want to "+newStatus+" this order?"))return;
+
  try{
-  const result=await db.ref("giftcard_orders/"+id+"/status")
-   .transaction(current=>{
-    if((current||"Pending")!=="Pending")return;
-    return status;
-   });
-  if(!result.committed){
-   notice("Order was already processed.");
-   return;
-  }
-  notice("Order status updated: "+status);
- }catch(e){notice("Update failed: "+e.message)}
+ const result=await db.ref("giftcard_orders/"+id+"/status")
+ .transaction(current=>{
+ if((current||"Pending")!=="Pending")return;
+ return newStatus;
+ });
+
+ if(!result.committed){
+ notify("This order has already been processed.");
+ return;
+ }
+
+ notify("Order updated: "+newStatus);
+
+ }catch(error){
+ notify("Order update failed: "+error.message);
+ }
 }
+
+/* ============================
+   USER MANAGEMENT
+============================ */
+
+document.getElementById("user-search").addEventListener("input",renderUsers);
+
 function renderUsers(){
- const q=(document.getElementById("userSearch")?.value||"").toLowerCase();
- const body=document.getElementById("usersTable");
- if(!body)return;
- const rows=Object.entries(users).filter(([id,u])=>
- [id,u.name,u.email,u.loginType].join(" ").toLowerCase().includes(q)
- );
- body.innerHTML=rows.length?rows.map(([id,u])=>`
+ const body=document.getElementById("users-table");
+ const query=document.getElementById("user-search").value.toLowerCase();
+
+ const rows=Object.entries(users).filter(([uid,u])=>{
+ return [uid,u.name,u.email,u.loginType].join(" ").toLowerCase().includes(query);
+ });
+
+ body.innerHTML=rows.length?rows.map(([uid,u])=>`
  <tr>
  <td>${safe(u.name||"Player")}</td>
- <td>${safe(u.email||id)}</td>
+ <td>${safe(u.email||uid)}</td>
  <td>${safe(u.loginType||"Unknown")}</td>
  <td class="gold">${Number(u.coins)||0}</td>
- <td><button class="action primary" onclick="editCoins('${safe(id)}')">Edit Coins</button></td>
- </tr>`).join(""):'<tr><td colspan="5">No users found</td></tr>';
+ <td><button class="btn btn-blue" data-edit-user="${safe(uid)}">Edit Coins</button></td>
+ </tr>
+ `).join("") :
+ '<tr><td colspan="5" class="empty">No users found</td></tr>';
 }
-async function editCoins(uid){
+
+document.getElementById("users-table").addEventListener("click",event=>{
+ const button=event.target.closest("[data-edit-user]");
+ if(button) editUserCoins(button.dataset.editUser);
+});
+
+async function editUserCoins(uid){
  const current=Number(users[uid]?.coins)||0;
- const value=prompt("Enter new coin balance:",current);
+ const value=prompt("Enter new coin balance:",String(current));
+
  if(value===null)return;
- if(!/^\d+$/.test(value)||!Number.isSafeInteger(Number(value))){
-  notice("Enter a valid non-negative whole number.");
-  return;
+
+ if(!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))){
+ notify("Enter a valid positive whole number.");
+ return;
  }
- if(!confirm("Set this user's coins to "+value+"?"))return;
+
+ if(!confirm("Set new coin balance to "+value+"?"))return;
+
  try{
-  await db.ref("users/"+uid+"/coins").set(Number(value));
-  notice("Coin balance updated.");
- }catch(e){notice("Update failed: "+e.message)}
+ await db.ref("users/"+uid+"/coins").set(Number(value));
+ notify("Coin balance updated.");
+ }catch(error){
+ notify("Update failed: "+error.message);
+ }
 }
-function logoutAdmin(){
- auth.signOut().catch(e=>notice(e.message));
-}
+
+/* ============================
+   LOGOUT
+============================ */
+
+document.getElementById("logout-button").addEventListener("click",async()=>{
+ if(!confirm("Are you sure you want to logout?"))return;
+ stopListeners();
+ await auth.signOut();
+});
+
 </script>
 </body>
 </html>
