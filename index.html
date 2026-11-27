@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070a19" />
+  <title>Earn500 - Play Games &amp; Collect Reward Points</title>
+
+  <!-- Official Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Official Monetag SDK (Zone: 12360435) -->
+  <script src="https://libtl.com/sdk.js" data-zone="12360435" data-sdk="show_12360435"></script>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #070a19;
+      color: #ffffff;
+      padding-bottom: 85px;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ================= AUTH / LOGIN SCREEN ================= */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .auth-box {
+      background: #111731;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 24px;
+      padding: 26px 20px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .auth-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #00f59b, #3b82f6);
+      margin: 0 auto 10px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #070a19;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #090d22;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #94a3b8;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b0764 100%);
+      color: #fff;
+    }
+
+    /* ================= MAIN APP SHELL ================= */
+    #app-screen {
+      display: none;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: rgba(7, 10, 25, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #00f59b, #3b82f6);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-inner {
+      width: 100%;
+      height: 100%;
+      background: #070a19;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      color: #00f59b;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-title span {
+      color: #ffd166;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: #22c55e;
+      display: block;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .coin-badge {
+      background: #161e3d;
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffd166;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .logout-mini-btn {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b0764 100%);
+      border-radius: 22px;
+      padding: 20px;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .hero-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .hero-label {
+      font-size: 13px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .hero-trophy {
+      font-size: 42px;
+    }
+
+    .hero-balance-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 14px 0;
+    }
+
+    .coin-3d {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #78350f;
+      font-size: 20px;
+    }
+
+    .balance-num {
+      font-size: 34px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    /* Home Dashboard 4-Stats Grid */
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: #111731;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-title {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .stat-val.green { color: #22c55e; }
+    .stat-val.gold { color: #ffd166; }
+    .stat-val.blue { color: #38bdf8; }
+    .stat-val.pink { color: #f472b6; }
+
+    /* Buttons */
+    .btn-neon-green, .btn-neon-gold, .btn-neon-purple {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-neon-green {
+      background: linear-gradient(90deg, #10b981 0%, #a3e635 100%);
+      color: #052e16;
+    }
+
+    .btn-neon-gold {
+      background: linear-gradient(90deg, #f59e0b 0%, #facc15 100%);
+      color: #422006;
+    }
+
+    .btn-neon-purple {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+      color: #ffffff;
+      margin-top: 10px;
+    }
+
+    .btn-neon-green:disabled, .btn-neon-gold:disabled, .btn-neon-purple:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* 4-Column Quick Icon Row */
+    .icon-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mini-icon-card {
+      background: #111731;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .mini-icon-emoji {
+      font-size: 24px;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .mini-icon-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .dark-card {
+      background: #111731;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-header h3 { font-size: 17px; font-weight: 800; }
+
+    .pill-tag {
+      background: rgba(245, 158, 11, 0.2);
+      color: #ffd166;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Task Cards & Status Badges */
+    .task-item {
+      background: #161e3d;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-info h4 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .task-info p {
+      font-size: 12px;
+      color: #ffd166;
+      font-weight: 700;
+    }
+
+    .task-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      min-width: 92px;
+      text-align: center;
+    }
+
+    .task-btn.state-start {
+      background: linear-gradient(90deg, #10b981 0%, #a3e635 100%);
+      color: #052e16;
+    }
+
+    .task-btn.state-pending {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid #f59e0b;
+      color: #fbbf24;
+    }
+
+    .task-btn.state-completed {
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid #22c55e;
+      color: #4ade80;
+    }
+
+    /* Game Arena */
+    .game-banner {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .game-cell {
+      height: 82px;
+      background: #182042;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .game-cell.coin-active {
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.35), #182042);
+      border-color: #ffd166;
+    }
+
+    /* Redeem Gift Cards with Official Logos */
+    .voucher-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .voucher-row {
+      background: #161e3d;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .voucher-row.selected {
+      border-color: #00f59b;
+      background: rgba(0, 245, 155, 0.1);
+    }
+
+    .voucher-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px;
+      flex-shrink: 0;
+    }
+
+    .voucher-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .voucher-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .voucher-coin-pill {
+      background: rgba(255, 209, 102, 0.15);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      color: #ffd166;
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Redeem History Items */
+    .history-item {
+      background: #0d132b;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .st-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .st-approved { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .st-rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    /* UPI Commission Notice Card (Bottom of App) */
+    .upi-notice-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #111731 100%);
+      border: 1px dashed rgba(245, 158, 11, 0.5);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 8px;
+      margin-bottom: 18px;
+    }
+
+    .upi-notice-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .upi-notice-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffd166;
+    }
+
+    .upi-coming-badge {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .upi-notice-text {
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    /* Form Inputs */
+    .input-label {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 600;
+      display: block;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #090d22;
+      color: #fff;
+      font-size: 14px;
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    /* Toast */
+    #toast-msg {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      border: 1px solid #00f59b;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 9999;
+      display: none;
+      white-space: nowrap;
+    }
+
+    /* Bottom Navigation */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0d132b;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 10px 0;
+      z-index: 100;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active { color: #ffd166; }
+    .tab-btn .tab-ico { font-size: 20px; }
+  </style>
+</head>
+<body>
+
+  <!-- Notification Toast -->
+  <div id="toast-msg">Notification</div>
+
+  <!-- ========================================================= -->
+  <!-- 1. LOGIN & REGISTRATION SCREEN                            -->
+  <!-- ========================================================= -->
+  <div id="auth-screen">
+    <div class="auth-box">
+      <div class="auth-header">
+        <div class="auth-logo">E500</div>
+        <h2 style="font-size:24px; font-weight:900;">Earn<span style="color:#ffd166;">500</span> Rewards</h2>
+        <p style="font-size:12px; color:#94a3b8; margin-top:4px;">Sign in or register to save your game points</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-btn-login" onclick="switchAuthMode('login')">Login</button>
+        <button type="button" class="auth-tab" id="tab-btn-register" onclick="switchAuthMode('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <label class="input-label">Email Address</label>
+        <input type="email" id="login-email" class="input-box" placeholder="Enter your email" required="required" />
+
+        <label class="input-label">Password</label>
+        <input type="password" id="login-password" class="input-box" placeholder="Enter your password" required="required" />
+
+        <button type="submit" class="btn-neon-green" id="btn-login-submit">🔓 Login Now</button>
+
+        <p style="text-align:center; margin-top:14px; font-size:12px; color:#38bdf8; cursor:pointer;" onclick="resetUserPassword()">
+          Forgot Password? Reset via Email
+        </p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
+        <label class="input-label">Full Name</label>
+        <input type="text" id="reg-name" class="input-box" placeholder="Enter your name" required="required" />
+
+        <label class="input-label">Email Address</label>
+        <input type="email" id="reg-email" class="input-box" placeholder="example@gmail.com" required="required" />
+
+        <label class="input-label">Create Password (Min 6 characters)</label>
+        <input type="password" id="reg-password" class="input-box" placeholder="Create strong password" minlength="6" required="required" />
+
+        <button type="submit" class="btn-neon-gold" id="btn-reg-submit">✨ Create Account (+50 Bonus)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. MAIN APP SCREEN                                        -->
+  <!-- ========================================================= -->
+  <div id="app-screen">
+
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="logo-wrap">
+        <div class="logo-box"><div class="logo-inner">E500</div></div>
+        <div>
+          <div class="brand-title">Earn<span>500</span></div>
+          <span class="brand-sub" id="server-status">● Account Verified</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="coin-badge">🪙 <span id="top-coins">0</span></div>
+        <button type="button" class="logout-mini-btn" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="container">
+
+      <!-- ==================== 1. HOME DASHBOARD TAB ==================== -->
+      <div id="tab-home" class="view-section active">
+        <div class="hero-banner">
+          <div class="hero-top-row">
+            <div>
+              <div class="hero-label">Welcome, <span id="user-display-name" style="color:#fff;">Player</span></div>
+              <div class="hero-label" style="font-size:11px; color:#93c5fd;">Total Coin Balance</div>
+            </div>
+            <div class="hero-trophy">🏆</div>
+          </div>
+
+          <div class="hero-balance-row">
+            <div class="coin-3d">🪙</div>
+            <div class="balance-num" id="main-coins">0</div>
+          </div>
+
+          <button type="button" class="btn-neon-green" onclick="openTab('tab-ads', 1)">⚡ Watch Ads &amp; Collect Coins</button>
+        </div>
+
+        <!-- Home Dashboard 4 Live Stats -->
+        <div class="stats-grid-4">
+          <div class="stat-card">
+            <span class="stat-title">📈 Today Earned</span>
+            <span class="stat-val green">+<span id="stat-today-earned">0</span></span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">✅ Tasks Completed</span>
+            <span class="stat-val blue" id="stat-tasks-done">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">🤝 Total Referrals</span>
+            <span class="stat-val pink" id="stat-referrals">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">🎟️ Total Redeemed</span>
+            <span class="stat-val gold"><span id="stat-redeemed-coins">0</span> Coins</span>
+          </div>
+        </div>
+
+        <!-- 4-Icon Shortcut Strip -->
+        <div class="icon-grid-4">
+          <div class="mini-icon-card" onclick="openTab('tab-ads', 1)">
+            <span class="mini-icon-emoji">🎬</span>
+            <span class="mini-icon-text">Watch Ads</span>
+          </div>
+          <div class="mini-icon-card" onclick="openTab('tab-games', 2)">
+            <span class="mini-icon-emoji">🎮</span>
+            <span class="mini-icon-text">Play Game</span>
+          </div>
+          <div class="mini-icon-card" onclick="openTab('tab-tasks', 3)">
+            <span class="mini-icon-emoji">📋</span>
+            <span class="mini-icon-text">Daily Tasks</span>
+          </div>
+          <div class="mini-icon-card" onclick="openTab('tab-wallet', 4)">
+            <span class="mini-icon-emoji">🎟️</span>
+            <span class="mini-icon-text">Redeem</span>
+          </div>
+        </div>
+
+        <!-- Referral Box -->
+        <div class="dark-card">
+          <div class="section-header">
+            <h3>🤝 Refer &amp; Invite</h3>
+            <span class="pill-tag">+100 Coins / Refer</span>
+          </div>
+          <p style="font-size:12px; color:#94a3b8; margin-bottom:8px;">Share your link with friends to grow your Total Referrals!</p>
+          <input type="text" class="input-box" id="ref-input" readonly="readonly" value="https://t.me/Earn500Bot?start=ref" />
+          <button type="button" class="btn-neon-gold" onclick="copyRefLink()">📋 Copy Invite Link</button>
+        </div>
+      </div>
+
+      <!-- ==================== 2. WATCH ADS TAB ==================== -->
+      <div id="tab-ads" class="view-section">
+        <div class="hero-banner" style="background: linear-gradient(135deg, #0284c7 0%, #1e1b4b 100%);">
+          <div class="section-header">
+            <h3 style="font-size:22px;">Watch &amp; Collect</h3>
+            <span class="pill-tag" style="background:#22c55e; color:#000;">ADS ACTIVE</span>
+          </div>
+          <div class="hero-balance-row" style="margin: 12px 0;">
+            <div class="coin-3d">🪙</div>
+            <div class="balance-num"><span id="ads-wallet-preview">0</span> Coins</div>
+          </div>
+          <p style="font-size:13px; color:#e2e8f0; margin-bottom:14px;">
+            Ads Watched Today: <strong id="ads-today-count" style="color:#ffd166;">0</strong> / 30
+          </p>
+
+          <button type="button" class="btn-neon-gold" id="btn-interstitial-ad" onclick="playRewardedInterstitial()">
+            ▶️ Watch Interstitial Ad (+20 Coins)
+          </button>
+
+          <button type="button" class="btn-neon-purple" id="btn-popup-ad" onclick="playRewardedPopup()">
+            ⚡ Watch Popup Ad (+15 Coins)
+          </button>
+        </div>
+
+        <div class="dark-card">
+          <h4 style="font-size:14px; margin-bottom:6px;">ℹ️ Reward Guidelines</h4>
+          <ul style="font-size:12px; color:#94a3b8; padding-left:18px; line-height:1.7;">
+            <li>Watch the full ad till completion to receive instant coins.</li>
+            <li>If an ad is loading, wait 5 seconds and tap again.</li>
+            <li>All coins are added to your Today Earned &amp; Total Balance.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ==================== 3. GAMES TAB ==================== -->
+      <div id="tab-games" class="view-section">
+        <div class="game-banner">
+          <div style="font-size:44px; margin-bottom:6px;">🎮</div>
+          <h2 style="font-size:22px; font-weight:900;">Coin Hunter Arena</h2>
+          <p style="font-size:12px; opacity:0.9;">Tap the glowing gold coins before time ends! (+5 Coins each)</p>
+        </div>
+
+        <div class="dark-card">
+          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:14px; margin-bottom:8px;">
+            <span>⏱️ Time: <span id="g-timer" style="color:#ffd166;">15</span>s</span>
+            <span>🏆 Won: <span id="g-score" style="color:#00f59b;">0</span> Coins</span>
+          </div>
+
+          <div class="game-grid" id="game-grid">
+            <div class="game-cell" onclick="tapCell(0)">💣</div>
+            <div class="game-cell" onclick="tapCell(1)">💣</div>
+            <div class="game-cell" onclick="tapCell(2)">💣</div>
+            <div class="game-cell" onclick="tapCell(3)">💣</div>
+            <div class="game-cell" onclick="tapCell(4)">💣</div>
+            <div class="game-cell" onclick="tapCell(5)">💣</div>
+          </div>
+
+          <button type="button" class="btn-neon-green" id="btn-play-game" onclick="launchGame()">🚀 Start Game</button>
+        </div>
+      </div>
+
+      <!-- ==================== 4. DAILY TASKS TAB ==================== -->
+      <div id="tab-tasks" class="view-section">
+        <div class="dark-card">
+          <div class="section-header">
+            <h3>📅 Daily Tasks</h3>
+            <span class="pill-tag">Resets Daily</span>
+          </div>
+          <p style="font-size:12px; color:#94a3b8; margin-bottom:14px;">
+            Complete daily tasks to collect bonus coins. Status: <strong>Start → Pending → Completed</strong>.
+          </p>
+
+          <div id="daily-tasks-container"></div>
+        </div>
+      </div>
+
+      <!-- ==================== 5. REDEEM & GIFT CARDS TAB ==================== -->
+      <div id="tab-wallet" class="view-section">
+        <div class="hero-banner" style="background: linear-gradient(135deg, #be185d 0%, #311042 100%); margin-bottom:14px;">
+          <div class="hero-label">Available Redeem Balance</div>
+          <div class="hero-balance-row" style="margin:6px 0 0 0;">
+            <div class="coin-3d">🪙</div>
+            <div class="balance-num" id="wallet-coins">0</div>
+          </div>
+          <p style="font-size:12px; color:#fbcfe8; margin-top:6px;">Minimum Redeem Amount: <strong>₹10 (1000 Coins)</strong></p>
+        </div>
+
+        <div class="dark-card">
+          <div class="section-header">
+            <h3>🎟️ Redeem Options</h3>
+            <span class="pill-tag" id="selected-brand-tag">Amazon ₹10</span>
+          </div>
+
+          <div class="voucher-list">
+            <!-- Amazon Gift Card ₹10 -->
+            <div class="voucher-row selected" onclick="selectVoucher(this, 'Amazon Gift Card (₹10)', 1000, 10)">
+              <div class="voucher-left">
+                <div class="brand-logo-circle">
+                  <svg viewBox="0 0 100 100" width="32" height="32">
+                    <text x="50" y="54" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="56" fill="#111">a</text>
+                    <path d="M 22 68 Q 50 86 78 66" fill="none" stroke="#FF9900" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M 72 62 L 80 65 L 75 73" fill="none" stroke="#FF9900" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="voucher-name">Amazon Gift Card</div>
+                  <div class="voucher-sub">Value: ₹10 • Gift Voucher</div>
+                </div>
+              </div>
+              <div class="voucher-coin-pill">🪙 1,000 Coins</div>
+            </div>
+
+            <!-- Google Play Redeem Code ₹10 -->
+            <div class="voucher-row" onclick="selectVoucher(this, 'Google Play Redeem Code (₹10)', 1000, 10)">
+              <div class="voucher-left">
+                <div class="brand-logo-circle">
+                  <svg viewBox="0 0 48 48" width="30" height="30">
+                    <path fill="#4CAF50" d="M7.5,4.2C7.2,4.5,7,5,7,5.7v36.6c0,0.7,0.2,1.2,0.5,1.5l0.1,0.1L28.1,24v-0.2L7.6,4.1L7.5,4.2z"/>
+                    <path fill="#FFEB3B" d="M34.9,30.8L28.1,24v-0.2l6.8-6.8l0.2,0.1l8.1,4.6c2.3,1.3,2.3,3.5,0,4.8l-8.1,4.6L34.9,30.8z"/>
+                    <path fill="#F44336" d="M35.1,30.7L28.1,23.8L7.5,44.4c0.8,0.8,2,0.9,3.5,0.1L35.1,30.7"/>
+                    <path fill="#2196F3" d="M35.1,17.1L11,3.4C9.5,2.6,8.3,2.7,7.5,3.5l20.6,20.6L35.1,17.1z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="voucher-name">Google Play Redeem Code</div>
+                  <div class="voucher-sub">Value: ₹10 • Play Store Code</div>
+                </div>
+              </div>
+              <div class="voucher-coin-pill">🪙 1,000 Coins</div>
+            </div>
+
+            <!-- Amazon Gift Card ₹25 -->
+            <div class="voucher-row" onclick="selectVoucher(this, 'Amazon Gift Card (₹25)', 2500, 25)">
+              <div class="voucher-left">
+                <div class="brand-logo-circle">
+                  <svg viewBox="0 0 100 100" width="32" height="32">
+                    <text x="50" y="54" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="56" fill="#111">a</text>
+                    <path d="M 22 68 Q 50 86 78 66" fill="none" stroke="#FF9900" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M 72 62 L 80 65 L 75 73" fill="none" stroke="#FF9900" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="voucher-name">Amazon Gift Card</div>
+                  <div class="voucher-sub">Value: ₹25 • Gift Voucher</div>
+                </div>
+              </div>
+              <div class="voucher-coin-pill">🪙 2,500 Coins</div>
+            </div>
+
+            <!-- Google Play Redeem Code ₹50 -->
+            <div class="voucher-row" onclick="selectVoucher(this, 'Google Play Redeem Code (₹50)', 5000, 50)">
+              <div class="voucher-left">
+                <div class="brand-logo-circle">
+                  <svg viewBox="0 0 48 48" width="30" height="30">
+                    <path fill="#4CAF50" d="M7.5,4.2C7.2,4.5,7,5,7,5.7v36.6c0,0.7,0.2,1.2,0.5,1.5l0.1,0.1L28.1,24v-0.2L7.6,4.1L7.5,4.2z"/>
+                    <path fill="#FFEB3B" d="M34.9,30.8L28.1,24v-0.2l6.8-6.8l0.2,0.1l8.1,4.6c2.3,1.3,2.3,3.5,0,4.8l-8.1,4.6L34.9,30.8z"/>
+                    <path fill="#F44336" d="M35.1,30.7L28.1,23.8L7.5,44.4c0.8,0.8,2,0.9,3.5,0.1L35.1,30.7"/>
+                    <path fill="#2196F3" d="M35.1,17.1L11,3.4C9.5,2.6,8.3,2.7,7.5,3.5l20.6,20.6L35.1,17.1z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="voucher-name">Google Play Redeem Code</div>
+                  <div class="voucher-sub">Value: ₹50 • Play Store Code</div>
+                </div>
+              </div>
+              <div class="voucher-coin-pill">🪙 5,000 Coins</div>
+            </div>
+          </div>
+
+          <label class="input-label">Email or Telegram @Username (Voucher delivery)</label>
+          <input type="text" id="delivery-contact" class="input-box" placeholder="example@gmail.com or @username" />
+
+          <button type="button" class="btn-neon-green" onclick="requestGiftCard()">🎁 Submit Redeem Request (Min ₹10)</button>
+        </div>
+
+        <!-- Redeem History Section -->
+        <div class="dark-card">
+          <div class="section-header">
+            <h3>📜 Redeem History</h3>
+            <span class="pill-tag">Live Status</span>
+          </div>
+          <div id="redeem-history-list">
+            <p style="font-size:12px; color:#94a3b8; text-align:center; padding:10px 0;">
+              No redeem requests yet. Minimum ₹10 (1000 Coins).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM UPI COMMISSION SECTION ==================== -->
+      <div class="upi-notice-card">
+        <div class="upi-notice-header">
+          <span class="upi-notice-title">💳 UPI Commission</span>
+          <span class="upi-coming-badge">COMING SOON</span>
+        </div>
+        <p class="upi-notice-text">
+          UPI Commission अभी शुरू नहीं हुआ है। यह सुविधा बाद में शुरू की जाएगी।
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <div class="bottom-bar">
+      <button type="button" class="tab-btn active" onclick="openTab('tab-home', 0)">
+        <span class="tab-ico">🏠</span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-ads', 1)">
+        <span class="tab-ico">🎬</span>
+        <span>Ads</span>
+      </button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-games', 2)">
+        <span class="tab-ico">🎮</span>
+        <span>Games</span>
+      </button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-tasks', 3)">
+        <span class="tab-ico">📋</span>
+        <span>Tasks</span>
+      </button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-wallet', 4)">
+        <span class="tab-ico">🎟️</span>
+        <span>Redeem</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+  //<![CDATA[
+    var firebaseConfig = {
+      apiKey: "AIzaSyCKAhnrugdqi5fbUh9J4GVJobyq4JnMAPA",
+      authDomain: "earn20rewardsbot.firebaseapp.com",
+      databaseURL: "https://earn20rewardsbot-default-rtdb.firebaseio.com",
+      projectId: "earn20rewardsbot",
+      storageBucket: "earn20rewardsbot.firebasestorage.app",
+      messagingSenderId: "412847095055",
+      appId: "1:412847095055:web:304e5356b1fb97992e127a"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    var auth = firebase.auth();
+    var db = firebase.database();
+
+    var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    var currentUser = null;
+    var userRef = null;
+    var coins = 0;
+    var todayEarned = 0;
+    var tasksCompletedCount = 0;
+    var totalReferrals = 0;
+    var totalRedeemedCoins = 0;
+    var adsToday = 0;
+    var taskStatuses = {};
+    var userName = "Player";
+    var todayDate = new Date().toISOString().split("T")[0];
+
+    var DAILY_TASKS_LIST = [
+      { id: "task_checkin", title: "🎁 Daily Login Check-In", reward: 50, url: "" },
+      { id: "task_channel", title: "📢 Join Official Telegram Channel", reward: 100, url: "https://t.me/telegram" },
+      { id: "task_video", title: "▶️ Watch Promo Video & Verify", reward: 40, url: "https://www.youtube.com" },
+      { id: "task_share", title: "📲 Share App with 1 Friend", reward: 60, url: "" }
+    ];
+
+    function notify(text) {
+      var el = document.getElementById("toast-msg");
+      if (!el) return;
+      el.innerText = text;
+      el.style.display = "block";
+      setTimeout(function() { el.style.display = "none"; }, 2800);
+    }
+
+    function switchAuthMode(mode) {
+      if (mode === "login") {
+        document.getElementById("login-form").style.display = "block";
+        document.getElementById("register-form").style.display = "none";
+        document.getElementById("tab-btn-login").classList.add("active");
+        document.getElementById("tab-btn-register").classList.remove("active");
+      } else {
+        document.getElementById("login-form").style.display = "none";
+        document.getElementById("register-form").style.display = "block";
+        document.getElementById("tab-btn-login").classList.remove("active");
+        document.getElementById("tab-btn-register").classList.add("active");
+      }
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      var name = document.getElementById("reg-name").value.trim();
+      var email = document.getElementById("reg-email").value.trim();
+      var password = document.getElementById("reg-password").value;
+      var btn = document.getElementById("btn-reg-submit");
+
+      btn.disabled = true;
+      btn.innerText = "Creating Account...";
+
+      auth.createUserWithEmailAndPassword(email, password)
+        .then(function(cred) {
+          return cred.user.updateProfile({ displayName: name }).then(function() {
+            return db.ref("users/" + cred.user.uid).set({
+              name: name,
+              email: email,
+              coins: 50,
+              todayEarned: 50,
+              lastEarnDate: todayDate,
+              tasksCompleted: 0,
+              referrals: 0,
+              redeemedCoins: 0,
+              adsToday: 0,
+              lastAdDate: todayDate,
+              createdAt: Date.now()
+            });
+          });
+        })
+        .then(function() {
+          notify("🎉 Account Created! +50 Bonus Coins");
+          btn.disabled = false;
+          btn.innerText = "✨ Create Account (+50 Bonus)";
+        })
+        .catch(function(error) {
+          notify("❌ " + error.message);
+          btn.disabled = false;
+          btn.innerText = "✨ Create Account (+50 Bonus)";
+        });
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      var email = document.getElementById("login-email").value.trim();
+      var password = document.getElementById("login-password").value;
+      var btn = document.getElementById("btn-login-submit");
+
+      btn.disabled = true;
+      btn.innerText = "Logging in...";
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(function() {
+          notify("✅ Login Successful!");
+          btn.disabled = false;
+          btn.innerText = "🔓 Login Now";
+        })
+        .catch(function(error) {
+          notify("❌ " + error.message);
+          btn.disabled = false;
+          btn.innerText = "🔓 Login Now";
+        });
+    }
+
+    function resetUserPassword() {
+      var email = document.getElementById("login-email").value.trim();
+      if (!email) {
+        notify("⚠️ Enter your Email address above first!");
+        return;
+      }
+      auth.sendPasswordResetEmail(email)
+        .then(function() { notify("📩 Password reset link sent to Email!"); })
+        .catch(function(err) { notify("❌ " + err.message); });
+    }
+
+    function handleLogout() {
+      if (userRef) userRef.off();
+      auth.signOut().then(function() { notify("👋 Logged out successfully"); });
+    }
+
+    auth.onAuthStateChanged(function(user) {
+      if (user) {
+        currentUser = user;
+        userName = user.displayName || user.email.split("@")[0];
+
+        document.getElementById("auth-screen").style.display = "none";
+        document.getElementById("app-screen").style.display = "block";
+
+        document.getElementById("user-display-name").innerText = userName;
+        document.getElementById("delivery-contact").value = user.email;
+        document.getElementById("ref-input").value = "https://t.me/Earn500Bot?start=" + user.uid.slice(0, 8);
+
+        loadUserDatabase(user.uid, user.email);
+        loadRedeemHistory(user.uid);
+        startMonetagAutoAds();
+      } else {
+        currentUser = null;
+        document.getElementById("auth-screen").style.display = "flex";
+        document.getElementById("app-screen").style.display = "none";
+      }
+    });
+
+    function loadUserDatabase(uid, email) {
+      userRef = db.ref("users/" + uid);
+
+      userRef.on("value", function(snap) {
+        document.getElementById("server-status").innerText = "● Online • Firebase Synced";
+        document.getElementById("server-status").style.color = "#22c55e";
+        var val = snap.val();
+        if (val) {
+          coins = val.coins || 0;
+          todayEarned = (val.lastEarnDate === todayDate) ? (val.todayEarned || 0) : 0;
+          tasksCompletedCount = val.tasksCompleted || 0;
+          totalReferrals = val.referrals || 0;
+          totalRedeemedCoins = val.redeemedCoins || 0;
+          adsToday = (val.lastAdDate === todayDate) ? (val.adsToday || 0) : 0;
+
+          if (val.dailyTasks && val.dailyTasks.date === todayDate) {
+            taskStatuses = val.dailyTasks.statuses || {};
+          } else {
+            taskStatuses = {};
+          }
+        } else {
+          coins = 50;
+          todayEarned = 50;
+          userRef.set({
+            name: userName,
+            email: email,
+            coins: 50,
+            todayEarned: 50,
+            lastEarnDate: todayDate,
+            tasksCompleted: 0,
+            referrals: 0,
+            redeemedCoins: 0,
+            adsToday: 0,
+            lastAdDate: todayDate,
+            createdAt: Date.now()
+          });
+        }
+        refreshDashboardUI();
+        renderDailyTasks();
+      }, function() {
+        document.getElementById("server-status").innerText = "● Check Firebase DB Rules";
+        document.getElementById("server-status").style.color = "#f59e0b";
+        renderDailyTasks();
+      });
+    }
+
+    function refreshDashboardUI() {
+      document.getElementById("top-coins").innerText = coins;
+      document.getElementById("main-coins").innerText = coins;
+      document.getElementById("ads-wallet-preview").innerText = coins;
+      document.getElementById("wallet-coins").innerText = coins;
+      document.getElementById("ads-today-count").innerText = adsToday;
+
+      document.getElementById("stat-today-earned").innerText = todayEarned;
+      document.getElementById("stat-tasks-done").innerText = tasksCompletedCount;
+      document.getElementById("stat-referrals").innerText = totalReferrals;
+      document.getElementById("stat-redeemed-coins").innerText = totalRedeemedCoins;
+    }
+
+    function addCoinsToUser(amount, label) {
+      if (!currentUser) return;
+      coins += amount;
+      todayEarned += amount;
+      refreshDashboardUI();
+
+      userRef.update({
+        coins: coins,
+        todayEarned: todayEarned,
+        lastEarnDate: todayDate
+      }).catch(function() {});
+
+      notify("🎉 +" + amount + " Coins (" + label + ")");
+    }
+
+    function renderDailyTasks() {
+      var container = document.getElementById("daily-tasks-container");
+      container.innerHTML = "";
+
+      for (var i = 0; i < DAILY_TASKS_LIST.length; i++) {
+        var task = DAILY_TASKS_LIST[i];
+        var status = taskStatuses[task.id] || "start";
+        var btnText = "Start";
+        var btnClass = "state-start";
+        var disabledAttr = "";
+
+        if (status === "pending") {
+          btnText = "Pending...";
+          btnClass = "state-pending";
+          disabledAttr = 'disabled="disabled"';
+        } else if (status === "completed") {
+          btnText = "Completed";
+          btnClass = "state-completed";
+          disabledAttr = 'disabled="disabled"';
+        }
+
+        container.innerHTML +=
+          '<div class="task-item">' +
+            '<div class="task-info">' +
+              '<h4>' + task.title + '</h4>' +
+              '<p>+' + task.reward + ' Coins</p>' +
+            '</div>' +
+            '<button type="button" class="task-btn ' + btnClass + '" ' + disabledAttr + ' onclick="handleTaskClick(\'' + task.id + '\',' + task.reward + ',\'' + task.url + '\')">' +
+              btnText +
+            '</button>' +
+          '</div>';
+      }
+    }
+
+    function handleTaskClick(taskId, reward, url) {
+      if (!currentUser) return;
+      var currentStatus = taskStatuses[taskId] || "start";
+      if (currentStatus !== "start") return;
+
+      if (url && url !== "") {
+        window.open(url, "_blank");
+      }
+
+      taskStatuses[taskId] = "pending";
+      renderDailyTasks();
+      notify("⏳ Task Pending Verification...");
+
+      userRef.child("dailyTasks").set({
+        date: todayDate,
+        statuses: taskStatuses
+      }).catch(function() {});
+
+      setTimeout(function() {
+        taskStatuses[taskId] = "completed";
+        tasksCompletedCount += 1;
+        coins += reward;
+        todayEarned += reward;
+
+        refreshDashboardUI();
+        renderDailyTasks();
+
+        userRef.update({
+          coins: coins,
+          todayEarned: todayEarned,
+          lastEarnDate: todayDate,
+          tasksCompleted: tasksCompletedCount,
+          dailyTasks: {
+            date: todayDate,
+            statuses: taskStatuses
+          }
+        }).catch(function() {});
+
+        notify("✅ Task Completed! +" + reward + " Coins");
+      }, 4000);
+    }
+
+    var autoAdsStarted = false;
+    function startMonetagAutoAds() {
+      if (autoAdsStarted) return;
+      autoAdsStarted = true;
+      setTimeout(function() {
+        if (typeof show_12360435 === "function") {
+          show_12360435({
+            type: 'inApp',
+            inAppSettings: {
+              frequency: 2,
+              capping: 0.1,
+              interval: 30,
+              timeout: 5,
+              everyPage: false
+            }
+          });
+        }
+      }, 2000);
+    }
+
+    function playRewardedInterstitial() {
+      if (adsToday >= 30) {
+        notify("❌ Daily limit of 30 ads reached!");
+        return;
+      }
+      var btn = document.getElementById("btn-interstitial-ad");
+      btn.disabled = true;
+      btn.innerText = "⏳ Loading Ad...";
+
+      if (typeof show_12360435 === "function") {
+        show_12360435().then(function() {
+          creditAdCoins(20, "Interstitial Ad");
+          resetAdButtons();
+        }).catch(function() {
+          notify("⚠️ Ad not available or closed early");
+          resetAdButtons();
+        });
+      } else {
+        notify("⚠️ Monetag SDK loading... Try in Telegram App");
+        resetAdButtons();
+      }
+    }
+
+    function playRewardedPopup() {
+      if (adsToday >= 30) {
+        notify("❌ Daily limit of 30 ads reached!");
+        return;
+      }
+      var btn = document.getElementById("btn-popup-ad");
+      btn.disabled = true;
+      btn.innerText = "⏳ Loading Popup...";
+
+      if (typeof show_12360435 === "function") {
+        show_12360435('pop').then(function() {
+          creditAdCoins(15, "Popup Ad");
+          resetAdButtons();
+        }).catch(function() {
+          notify("⚠️ Popup ad closed or failed to load");
+          resetAdButtons();
+        });
+      } else {
+        notify("⚠️ Monetag SDK loading... Try in Telegram App");
+        resetAdButtons();
+      }
+    }
+
+    function creditAdCoins(amount, source) {
+      if (!currentUser) return;
+      adsToday += 1;
+      coins += amount;
+      todayEarned += amount;
+      refreshDashboardUI();
+
+      userRef.update({
+        coins: coins,
+        todayEarned: todayEarned,
+        lastEarnDate: todayDate,
+        adsToday: adsToday,
+        lastAdDate: todayDate
+      }).catch(function() {});
+
+      notify("🎬 +" + amount + " Coins (" + source + ")");
+    }
+
+    function resetAdButtons() {
+      var btn1 = document.getElementById("btn-interstitial-ad");
+      btn1.disabled = false;
+      btn1.innerText = "▶️ Watch Interstitial Ad (+20 Coins)";
+
+      var btn2 = document.getElementById("btn-popup-ad");
+      btn2.disabled = false;
+      btn2.innerText = "⚡ Watch Popup Ad (+15 Coins)";
+    }
+
+    var isPlaying = false;
+    var timeLeft = 15;
+    var wonThisRound = 0;
+    var activeCoinCell = -1;
+    var timerLoop = null;
+    var coinLoop = null;
+
+    function launchGame() {
+      if (isPlaying) return;
+      isPlaying = true;
+      timeLeft = 15;
+      wonThisRound = 0;
+      document.getElementById("g-timer").innerText = timeLeft;
+      document.getElementById("g-score").innerText = "0";
+      document.getElementById("btn-play-game").disabled = true;
+      document.getElementById("btn-play-game").innerText = "🎮 Playing...";
+
+      moveCoin();
+      coinLoop = setInterval(moveCoin, 900);
+
+      timerLoop = setInterval(function() {
+        timeLeft--;
+        document.getElementById("g-timer").innerText = timeLeft;
+        if (timeLeft <= 0) finishGame();
+      }, 1000);
+    }
+
+    function moveCoin() {
+      var cells = document.querySelectorAll(".game-cell");
+      for (var i = 0; i < cells.length; i++) {
+        cells[i].classList.remove("coin-active");
+        cells[i].innerText = "💣";
+      }
+      activeCoinCell = Math.floor(Math.random() * cells.length);
+      cells[activeCoinCell].classList.add("coin-active");
+      cells[activeCoinCell].innerText = "🪙";
+    }
+
+    function tapCell(idx) {
+      if (!isPlaying) return;
+      if (idx === activeCoinCell) {
+        wonThisRound += 5;
+        document.getElementById("g-score").innerText = wonThisRound;
+        activeCoinCell = -1;
+        moveCoin();
+      } else {
+        notify("💥 Missed! Tap the glowing coin!");
+      }
+    }
+
+    function finishGame() {
+      isPlaying = false;
+      clearInterval(timerLoop);
+      clearInterval(coinLoop);
+
+      var cells = document.querySelectorAll(".game-cell");
+      for (var i = 0; i < cells.length; i++) {
+        cells[i].classList.remove("coin-active");
+        cells[i].innerText = "💣";
+      }
+
+      document.getElementById("btn-play-game").disabled = false;
+      document.getElementById("btn-play-game").innerText = "🔄 Play Again";
+
+      if (wonThisRound > 0) {
+        addCoinsToUser(wonThisRound, "Coin Hunter Win");
+      } else {
+        notify("⏱️ Time up! Score 0 coins.");
+      }
+    }
+
+    function copyRefLink() {
+      var box = document.getElementById("ref-input");
+      box.select();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(box.value);
+      } else {
+        document.execCommand("copy");
+      }
+      notify("📋 Referral Link Copied!");
+    }
+
+    var chosenVoucher = "Amazon Gift Card (₹10)";
+    var requiredCoins = 1000;
+    var voucherRupees = 10;
+
+    function selectVoucher(rowElement, voucherName, coinsCost, rupeesVal) {
+      var rows = document.querySelectorAll(".voucher-row");
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].classList.remove("selected");
+      }
+      rowElement.classList.add("selected");
+      chosenVoucher = voucherName;
+      requiredCoins = coinsCost;
+      voucherRupees = rupeesVal;
+
+      var shortBrand = (voucherName.indexOf("Amazon") !== -1) ? "Amazon" : "Google Play";
+      document.getElementById("selected-brand-tag").innerText = shortBrand + " ₹" + rupeesVal;
+    }
+
+    function requestGiftCard() {
+      if (!currentUser) return;
+      var contact = document.getElementById("delivery-contact").value.trim();
+
+      if (!contact || contact.length < 4) {
+        notify("❌ Enter Email or Telegram @username!");
+        return;
+      }
+      if (voucherRupees < 10 || requiredCoins < 1000) {
+        notify("❌ Minimum redeem amount is ₹10 (1000 Coins)!");
+        return;
+      }
+      if (coins < requiredCoins) {
+        notify("❌ Need " + requiredCoins + " Coins for this voucher!");
+        return;
+      }
+
+      coins -= requiredCoins;
+      totalRedeemedCoins += requiredCoins;
+      refreshDashboardUI();
+
+      userRef.update({
+        coins: coins,
+        redeemedCoins: totalRedeemedCoins
+      }).catch(function() {});
+
+      var orderData = {
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        userName: userName,
+        voucherType: chosenVoucher,
+        deliveryTo: contact,
+        coinsUsed: requiredCoins,
+        voucherValueINR: voucherRupees,
+        status: "Pending",
+        requestedAt: Date.now()
+      };
+
+      var newOrderKey = db.ref("giftcard_orders").push().key;
+      db.ref("giftcard_orders/" + newOrderKey).set(orderData);
+      db.ref("user_redeems/" + currentUser.uid + "/" + newOrderKey).set(orderData);
+
+      notify("✅ " + chosenVoucher + " Request Submitted!");
+    }
+
+    function loadRedeemHistory(uid) {
+      var histRef = db.ref("user_redeems/" + uid);
+      histRef.on("value", function(snap) {
+        var listEl = document.getElementById("redeem-history-list");
+        var val = snap.val();
+        if (!val) {
+          listEl.innerHTML = '<p style="font-size:12px; color:#94a3b8; text-align:center; padding:10px 0;">No redeem requests yet. Minimum ₹10 (1000 Coins).</p>';
+          return;
+        }
+
+        var keys = Object.keys(val).reverse();
+        listEl.innerHTML = "";
+
+        for (var i = 0; i < keys.length; i++) {
+          var item = val[keys[i]];
+          var st = (item.status || "Pending").toLowerCase();
+          var badgeClass = "st-pending";
+          if (st === "approved") badgeClass = "st-approved";
+          if (st === "rejected") badgeClass = "st-rejected";
+
+          var d = new Date(item.requestedAt);
+          var dateStr = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+
+          listEl.innerHTML +=
+            '<div class="history-item">' +
+              '<div>' +
+                '<div style="font-size:13px; font-weight:800; color:#fff;">' + item.voucherType + '</div>' +
+                '<div style="font-size:11px; color:#94a3b8; margin-top:2px;">🪙 ' + item.coinsUsed + ' Coins • ' + dateStr + ' • ' + item.deliveryTo + '</div>' +
+              '</div>' +
+              '<span class="status-badge ' + badgeClass + '">' + (item.status || "Pending") + '</span>' +
+            '</div>';
+        }
+      });
+    }
+
+    function openTab(tabId, index) {
+      var sections = document.querySelectorAll(".view-section");
+      for (var i = 0; i < sections.length; i++) {
+        sections[i].classList.remove("active");
+      }
+      document.getElementById(tabId).classList.add("active");
+
+      var tabs = document.querySelectorAll(".tab-btn");
+      for (var j = 0; j < tabs.length; j++) {
+        tabs[j].classList.remove("active");
+      }
+      tabs[index].classList.add("active");
+    }
+  //]]>
+  </script>
+</body>
+</html>
